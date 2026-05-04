@@ -1,1 +1,95 @@
 # aws-openai-foundation
+
+This repository uses a single thin Terraform root module at the repository root.
+
+Current deployable scope:
+- IAM Identity Center baseline for one target AWS account via `modules/identity_center`
+- The root module discovers the active IAM Identity Center instance automatically via the AWS provider
+
+## Structure
+
+- Root module files: `main.tf`, `providers.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `backend.tf`, `terraform.tfvars`
+- Reusable modules: `modules/`
+- Guidance: `docs/terraform.md`
+
+## Before you run Terraform
+
+Terraform in this repository assumes a few prerequisites already exist.
+
+Minimum manual setup:
+
+- AWS account creation and root-account hardening
+- AWS Organizations and IAM Identity Center enablement
+- backend bucket creation with AWS CLI
+- Terraform execution access
+
+Recommended sequence:
+
+1. Create or prepare the AWS account.
+   Use an AWS Organizations management account if you want the recommended IAM Identity Center organization-instance model.
+2. Harden the root account.
+   Enable root MFA, confirm recovery access, and avoid root access keys.
+3. Configure account contacts.
+   Set the primary contact plus billing, operations, and security alternate contacts.
+4. Enable AWS Organizations if needed.
+5. Enable IAM Identity Center from the AWS Management Console as an organization instance.
+   Terraform assumes the IAM Identity Center instance already exists and discovers it automatically with the AWS provider.
+6. Prepare the Terraform backend bucket.
+
+Example AWS CLI flow for backend setup:
+
+```bash
+aws login --profile bootstrap --region ap-northeast-1
+aws sts get-caller-identity --profile bootstrap
+
+export AWS_REGION=ap-northeast-1
+export STATE_BUCKET_NAME=replace-with-globally-unique-bucket-name
+
+aws s3api create-bucket \
+  --bucket "$STATE_BUCKET_NAME" \
+  --region "$AWS_REGION" \
+  --create-bucket-configuration LocationConstraint="$AWS_REGION" \
+  --profile bootstrap
+
+aws s3api put-bucket-versioning \
+  --bucket "$STATE_BUCKET_NAME" \
+  --versioning-configuration Status=Enabled \
+  --profile bootstrap
+
+aws s3api put-public-access-block \
+  --bucket "$STATE_BUCKET_NAME" \
+  --public-access-block-configuration \
+  BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true \
+  --profile bootstrap
+
+perl -0pi -e 's/replace-with-terraform-state-bucket/$ENV{STATE_BUCKET_NAME}/g' backend.tf
+```
+
+Notes:
+
+- This repository uses `key = "terraform/terraform.tfstate"` by default, so only the backend bucket name needs to be replaced during initial setup.
+- If you use `us-east-1`, adjust the S3 bucket-creation command for that region's special behavior.
+
+## Usage
+
+1. Review and update `backend.tf` with your S3 backend settings.
+2. Review and update `terraform.tfvars` (for example `target_account_id`).
+
+   You can fetch the current AWS account ID with:
+
+   ```bash
+   aws sts get-caller-identity --query Account --output text
+   ```
+
+   If you are using a named AWS CLI profile:
+
+   ```bash
+   aws sts get-caller-identity --profile bootstrap --query Account --output text
+   ```
+
+3. Run:
+   - `terraform init`
+   - `terraform plan`
+   - `terraform apply`
+
+Backend bootstrap can be handled outside Terraform (for example with AWS CLI), consistent with `docs/terraform.md`.
