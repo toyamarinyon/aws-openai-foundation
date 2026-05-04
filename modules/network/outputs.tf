@@ -17,13 +17,3 @@ output "private_route_table_ids" {
   description = "Map of private route table IDs keyed by availability zone."
   value       = { for az, route_table in aws_route_table.private : az => route_table.id }
 }
-
-output "vpc_endpoint_security_group_id" {
-  description = "Security group ID used by interface VPC endpoints."
-  value       = aws_security_group.vpce.id
-}
-
-output "interface_endpoint_ids" {
-  description = "Map of interface VPC endpoint IDs keyed by service suffix."
-  value       = { for service, endpoint in aws_vpc_endpoint.interface : service => endpoint.id }
-}

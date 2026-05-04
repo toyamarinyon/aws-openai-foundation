@@ -8,16 +8,6 @@ variable "name_prefix" {
   }
 }
 
-variable "region" {
-  type        = string
-  description = "AWS region used for endpoint service naming."
-
-  validation {
-    condition     = length(var.region) > 0
-    error_message = "region must not be empty."
-  }
-}
-
 variable "vpc_cidr" {
   type        = string
   description = "CIDR block for the VPC."

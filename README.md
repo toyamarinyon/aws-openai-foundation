@@ -5,8 +5,12 @@ This repository uses a single thin Terraform root module at the repository root.
 Current deployable scope:
 - IAM Identity Center baseline for one target AWS account via `modules/identity_center`
 - Private-first VPC foundation in `ap-northeast-1` via `modules/network`
+- Private endpoint foundation for the OpenAI-compatible Bedrock Responses API path via `modules/bedrock_connectivity`
 - Initial human IAM Identity Center user and membership in `aws_administrators`
 - The root module discovers the active IAM Identity Center instance automatically via the AWS provider
+
+Repository purpose:
+- provide a closed-network endpoint path for Codex to reach an OpenAI-compatible (Responses API-compatible) API on AWS
 
 ## Structure
 
@@ -20,16 +24,19 @@ Current deployable scope:
 - Private-first layout: VPC with private subnets only; no public subnets.
 - Internet exposure: no Internet Gateway and no NAT Gateway.
 - Egress posture: outbound internet egress is intentionally blocked by default.
-- Private service access: interface VPC endpoints are used for Bedrock private connectivity readiness.
-- Fixed minimal endpoint set: baseline is intentionally fixed to (`bedrock`, `bedrock-runtime`).
+- Private service access: Bedrock-related interface VPC endpoints are modeled in a dedicated connectivity module.
+- Explicit endpoint set: baseline creates only `bedrock-mantle` (OpenAI-compatible Bedrock API path).
 - Fixed subnet slicing: private subnets are fixed to `/16` -> `newbits=4` behavior for this foundation.
 - AZ selection is automatic: the module selects the first 3 `state = "available"` AZs in the configured region.
-- Baseline controls: interface endpoint traffic is restricted by a dedicated VPC endpoint security group (HTTPS from VPC CIDR only).
+- Baseline controls: interface endpoint traffic is restricted by a dedicated security group (HTTPS from VPC CIDR only), private DNS is enabled by default, and custom endpoint policies are optional.
 
 Tradeoffs and assumptions:
 - Workloads that need internet package retrieval should use explicit controlled patterns (for example dedicated egress VPC, artifact mirror, or temporary/proxied egress path).
 - This baseline is optimized for minimizing public exposure and unnecessary egress, not for internet-dependent bootstrap flows.
-- This is not a general-purpose VPC module; it is a minimum Bedrock private connectivity foundation for current repository needs.
+- This is not a general-purpose VPC module set; it is a focused private foundation for Codex access to the OpenAI-compatible Bedrock API path.
+- Additional Bedrock endpoints (`bedrock`, `bedrock-runtime`, `bedrock-agent`, `bedrock-agent-runtime`) are intentionally not created by default and should be added only when needed.
+- Supporting AWS services beyond Bedrock itself are intentionally not auto-created. If a workload later needs additional private AWS APIs, those should be added explicitly and reviewed as separate connectivity concerns.
+- Scope boundary: this repository and ULT-11 cover AWS-side private endpoint provisioning (`bedrock-mantle` PrivateLink path in VPC). End-to-end reachability from local PCs to that private path is out of scope here and should be handled by separate connectivity issues.
 - Root tag strategy is intentionally minimal and only sets `ManagedBy = Terraform` by default. The module-level `tags` input still leaves room for callers to extend tags later if needed.
 
 ## Before you run Terraform

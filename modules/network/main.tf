@@ -5,10 +5,6 @@ data "aws_availability_zones" "available" {
 locals {
   availability_zones = slice(data.aws_availability_zones.available.names, 0, 3)
   az_count           = length(local.availability_zones)
-  interface_endpoints = toset([
-    "bedrock",
-    "bedrock-runtime"
-  ])
 
   private_subnet_cidrs = [
     for index in range(local.az_count) : cidrsubnet(var.vpc_cidr, 4, index)
@@ -70,45 +66,4 @@ resource "aws_route_table_association" "private" {
 
   subnet_id      = each.value.id
   route_table_id = aws_route_table.private[each.key].id
-}
-
-resource "aws_security_group" "vpce" {
-  name        = "${var.name_prefix}-vpce"
-  description = "Security group for interface VPC endpoints"
-  vpc_id      = aws_vpc.main.id
-
-  ingress {
-    description = "HTTPS from VPC CIDR"
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = [var.vpc_cidr]
-  }
-
-  egress {
-    description = "Allow all egress"
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = merge(var.tags, {
-    Name = "${var.name_prefix}-vpce-sg"
-  })
-}
-
-resource "aws_vpc_endpoint" "interface" {
-  for_each = local.interface_endpoints
-
-  vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.${each.value}"
-  vpc_endpoint_type   = "Interface"
-  private_dns_enabled = true
-  subnet_ids          = values(aws_subnet.private)[*].id
-  security_group_ids  = [aws_security_group.vpce.id]
-
-  tags = merge(var.tags, {
-    Name = "${var.name_prefix}-${each.value}-interface-endpoint"
-  })
 }

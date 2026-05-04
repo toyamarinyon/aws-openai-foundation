@@ -39,8 +39,21 @@ module "network" {
   source = "./modules/network"
 
   name_prefix = var.network_name_prefix
-  region      = var.aws_region
   vpc_cidr    = var.vpc_cidr
+
+  tags = {
+    ManagedBy = "Terraform"
+  }
+}
+
+module "bedrock_connectivity" {
+  source = "./modules/bedrock_connectivity"
+
+  name_prefix        = var.network_name_prefix
+  region             = var.aws_region
+  vpc_id             = module.network.vpc_id
+  vpc_cidr           = module.network.vpc_cidr
+  private_subnet_ids = module.network.private_subnet_ids
 
   tags = {
     ManagedBy = "Terraform"

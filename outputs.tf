@@ -25,5 +25,15 @@ output "private_subnet_ids" {
 
 output "interface_endpoint_ids" {
   description = "Interface VPC endpoint IDs keyed by service suffix."
-  value       = module.network.interface_endpoint_ids
+  value       = module.bedrock_connectivity.interface_endpoint_ids
+}
+
+output "interface_endpoint_dns_entries" {
+  description = "Interface VPC endpoint DNS entries keyed by service suffix."
+  value       = module.bedrock_connectivity.interface_endpoint_dns_entries
+}
+
+output "interface_endpoint_security_group_id" {
+  description = "Security group ID attached to the Bedrock-related interface endpoints."
+  value       = module.bedrock_connectivity.interface_endpoint_security_group_id
 }
