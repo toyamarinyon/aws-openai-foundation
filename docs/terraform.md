@@ -245,6 +245,7 @@ Guidelines:
 - Put provider configuration only in root modules unless there is a specific advanced need.
 - Shared modules should declare provider requirements, not credentials or region-specific runtime configuration.
 - When using the S3 backend on new stacks, prefer partial backend configuration plus `use_lockfile = true` over new DynamoDB lock-table provisioning.
+- For template-style repositories, keep shared backend settings in `backend.tf` and put environment-specific values such as the bucket name in a non-committed `backend.hcl` file passed through `terraform init -backend-config=backend.hcl`.
 
 When adding or updating a provider, check the latest published version first instead of guessing. For example, for `hashicorp/aws`:
 

@@ -62,17 +62,18 @@ aws s3api put-public-access-block \
   BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true \
   --profile bootstrap
 
-perl -0pi -e 's/replace-with-terraform-state-bucket/$ENV{STATE_BUCKET_NAME}/g' backend.tf
+cp backend.hcl.example backend.hcl
+perl -0pi -e 's/replace-with-terraform-state-bucket/$ENV{STATE_BUCKET_NAME}/g' backend.hcl
 ```
 
 Notes:
 
-- This repository uses `key = "terraform/terraform.tfstate"` by default, so only the backend bucket name needs to be replaced during initial setup.
+- This repository uses `key = "terraform/terraform.tfstate"` by default, so only the backend bucket name needs to be set in `backend.hcl`.
 - If you use `us-east-1`, adjust the S3 bucket-creation command for that region's special behavior.
 
 ## Usage
 
-1. Review and update `backend.tf` with your S3 backend settings.
+1. Create `backend.hcl` from `backend.hcl.example` and set the real S3 backend bucket name.
 2. Review and update `terraform.tfvars` (for example `target_account_id`).
 
    You can fetch the current AWS account ID with:
@@ -88,7 +89,7 @@ Notes:
    ```
 
 3. Run:
-   - `terraform init`
+   - `terraform init -backend-config=backend.hcl`
    - `terraform plan`
    - `terraform apply`
 
