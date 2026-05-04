@@ -35,6 +35,18 @@ locals {
   ]
 }
 
+module "network" {
+  source = "./modules/network"
+
+  name_prefix = var.network_name_prefix
+  region      = var.aws_region
+  vpc_cidr    = var.vpc_cidr
+
+  tags = {
+    ManagedBy = "Terraform"
+  }
+}
+
 module "identity_center" {
   source = "./modules/identity_center"
 

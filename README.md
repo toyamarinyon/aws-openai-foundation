@@ -4,6 +4,7 @@ This repository uses a single thin Terraform root module at the repository root.
 
 Current deployable scope:
 - IAM Identity Center baseline for one target AWS account via `modules/identity_center`
+- Private-first VPC foundation in `ap-northeast-1` via `modules/network`
 - Initial human IAM Identity Center user and membership in `aws_administrators`
 - The root module discovers the active IAM Identity Center instance automatically via the AWS provider
 
@@ -13,6 +14,23 @@ Current deployable scope:
 - Example local config files: `backend.hcl.example`, `terraform.tfvars.example`
 - Reusable modules: `modules/`
 - Guidance: `docs/terraform.md`
+
+## Network foundation decisions (ULT-10)
+
+- Private-first layout: VPC with private subnets only; no public subnets.
+- Internet exposure: no Internet Gateway and no NAT Gateway.
+- Egress posture: outbound internet egress is intentionally blocked by default.
+- Private service access: interface VPC endpoints are used for Bedrock private connectivity readiness.
+- Fixed minimal endpoint set: baseline is intentionally fixed to (`bedrock`, `bedrock-runtime`).
+- Fixed subnet slicing: private subnets are fixed to `/16` -> `newbits=4` behavior for this foundation.
+- AZ selection is automatic: the module selects the first 3 `state = "available"` AZs in the configured region.
+- Baseline controls: interface endpoint traffic is restricted by a dedicated VPC endpoint security group (HTTPS from VPC CIDR only).
+
+Tradeoffs and assumptions:
+- Workloads that need internet package retrieval should use explicit controlled patterns (for example dedicated egress VPC, artifact mirror, or temporary/proxied egress path).
+- This baseline is optimized for minimizing public exposure and unnecessary egress, not for internet-dependent bootstrap flows.
+- This is not a general-purpose VPC module; it is a minimum Bedrock private connectivity foundation for current repository needs.
+- Root tag strategy is intentionally minimal and only sets `ManagedBy = Terraform` by default. The module-level `tags` input still leaves room for callers to extend tags later if needed.
 
 ## Before you run Terraform
 
@@ -83,7 +101,7 @@ Notes:
    cp terraform.tfvars.example terraform.tfvars
    ```
 
-3. Review and update `terraform.tfvars` (for example `target_account_id` and `users`).
+3. Review and update `terraform.tfvars` (for example `target_account_id`, network CIDR, and `users`).
 
    You can fetch the current AWS account ID with:
 

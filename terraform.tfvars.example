@@ -1,5 +1,8 @@
 target_account_id = "123456789012"
 
+network_name_prefix = "foundation"
+vpc_cidr            = "10.20.0.0/16"
+
 users = {
   "admin-user" = {
     email       = "admin@example.com"
