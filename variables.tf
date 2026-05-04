@@ -9,12 +9,11 @@ variable "target_account_id" {
   description = "AWS account ID receiving account assignments."
 }
 
-variable "initial_human_user" {
-  type = object({
-    user_name   = string
+variable "users" {
+  type = map(object({
     email       = string
     given_name  = string
     family_name = string
-  })
-  description = "Initial human IAM Identity Center user to create and place into aws_administrators."
+  }))
+  description = "IAM Identity Center users to create keyed by user_name."
 }

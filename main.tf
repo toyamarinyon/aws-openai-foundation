@@ -10,18 +10,12 @@ locals {
     }
   }
 
-  users = {
-    (var.initial_human_user.user_name) = {
-      email       = var.initial_human_user.email
-      given_name  = var.initial_human_user.given_name
-      family_name = var.initial_human_user.family_name
-    }
-  }
+  users = var.users
 
   group_memberships = [
-    {
+    for user_name in keys(var.users) : {
       group_name = "aws_administrators"
-      user_name  = var.initial_human_user.user_name
+      user_name  = user_name
     }
   ]
 

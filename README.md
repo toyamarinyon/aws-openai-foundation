@@ -83,7 +83,7 @@ Notes:
    cp terraform.tfvars.example terraform.tfvars
    ```
 
-3. Review and update `terraform.tfvars` (for example `target_account_id` and `initial_human_user`).
+3. Review and update `terraform.tfvars` (for example `target_account_id` and `users`).
 
    You can fetch the current AWS account ID with:
 
