@@ -40,6 +40,24 @@ variable "groups" {
   }
 }
 
+variable "users" {
+  type = map(object({
+    email       = string
+    given_name  = string
+    family_name = string
+  }))
+  description = "Users to create in IAM Identity Center keyed by user_name."
+  default     = {}
+
+  validation {
+    condition = alltrue([
+      for user in values(var.users) :
+      can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", user.email))
+    ])
+    error_message = "Each user email must be a valid email address."
+  }
+}
+
 variable "permission_sets" {
   type = map(object({
     description      = string
@@ -62,6 +80,31 @@ variable "permission_sets" {
       can(regex("^PT", permission_set.session_duration))
     ])
     error_message = "Each permission set session_duration must use an ISO-8601 duration such as PT8H."
+  }
+}
+
+variable "group_memberships" {
+  type = list(object({
+    group_name = string
+    user_name  = string
+  }))
+  description = "User-to-group memberships for IAM Identity Center groups."
+  default     = []
+
+  validation {
+    condition = alltrue([
+      for membership in var.group_memberships :
+      contains(keys(var.groups), membership.group_name)
+    ])
+    error_message = "Each group membership must reference a group declared in groups."
+  }
+
+  validation {
+    condition = alltrue([
+      for membership in var.group_memberships :
+      contains(keys(var.users), membership.user_name)
+    ])
+    error_message = "Each group membership must reference a user declared in users."
   }
 }
 

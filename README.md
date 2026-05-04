@@ -4,11 +4,13 @@ This repository uses a single thin Terraform root module at the repository root.
 
 Current deployable scope:
 - IAM Identity Center baseline for one target AWS account via `modules/identity_center`
+- Initial human IAM Identity Center user and membership in `aws_administrators`
 - The root module discovers the active IAM Identity Center instance automatically via the AWS provider
 
 ## Structure
 
-- Root module files: `main.tf`, `providers.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `backend.tf`, `terraform.tfvars`
+- Root module files: `main.tf`, `providers.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `backend.tf`
+- Example local config files: `backend.hcl.example`, `terraform.tfvars.example`
 - Reusable modules: `modules/`
 - Guidance: `docs/terraform.md`
 
@@ -34,6 +36,7 @@ Recommended sequence:
 4. Enable AWS Organizations if needed.
 5. Enable IAM Identity Center from the AWS Management Console as an organization instance.
    Terraform assumes the IAM Identity Center instance already exists and discovers it automatically with the AWS provider.
+   At the same time, open `Settings > Authentication > Standard authentication` and enable `Send email OTP` for users created through API, CLI, or Terraform. This makes first-time sign-in smoother for users created by this repository.
 6. Prepare the Terraform backend bucket.
 
 Example AWS CLI flow for backend setup:
@@ -74,7 +77,13 @@ Notes:
 ## Usage
 
 1. Create `backend.hcl` from `backend.hcl.example` and set the real S3 backend bucket name.
-2. Review and update `terraform.tfvars` (for example `target_account_id`).
+2. Create `terraform.tfvars` from `terraform.tfvars.example` and update it for your environment.
+
+   ```bash
+   cp terraform.tfvars.example terraform.tfvars
+   ```
+
+3. Review and update `terraform.tfvars` (for example `target_account_id` and `initial_human_user`).
 
    You can fetch the current AWS account ID with:
 
@@ -88,7 +97,7 @@ Notes:
    aws sts get-caller-identity --profile bootstrap --query Account --output text
    ```
 
-3. Run:
+4. Run:
    - `terraform init -backend-config=backend.hcl`
    - `terraform plan`
    - `terraform apply`

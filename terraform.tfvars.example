@@ -1,0 +1,8 @@
+target_account_id = "123456789012"
+
+initial_human_user = {
+  user_name   = "admin-user"
+  email       = "admin@example.com"
+  given_name  = "Admin"
+  family_name = "User"
+}

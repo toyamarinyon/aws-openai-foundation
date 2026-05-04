@@ -6,14 +6,15 @@ This module manages a narrow IAM Identity Center baseline for a single AWS accou
 
 Use this module when you want to define:
 
+- IAM Identity Center users in one identity store
 - IAM Identity Center groups in one identity store
+- IAM Identity Center user-to-group memberships
 - IAM Identity Center permission sets in one instance
 - AWS-managed policy attachments for those permission sets
 - AWS account assignments for groups into one target AWS account
 
 This module intentionally does not manage:
 
-- IAM Identity Center users
 - Legacy IAM users, groups, or roles
 - Root-account protections
 - Non-Identity-Center IAM cleanup
@@ -61,6 +62,21 @@ module "identity_center" {
     }
   }
 
+  users = {
+    satoshi = {
+      email       = "satoshi@example.com"
+      given_name  = "Satoshi"
+      family_name = "Yamamoto"
+    }
+  }
+
+  group_memberships = [
+    {
+      group_name = "aws_administrators"
+      user_name  = "satoshi"
+    }
+  ]
+
   permission_sets = {
     administrator_access = {
       description      = "Full administrator access."
@@ -96,6 +112,21 @@ module "identity_center" {
     }
   }
 
+  users = {
+    satoshi = {
+      email       = "satoshi@example.com"
+      given_name  = "Satoshi"
+      family_name = "Yamamoto"
+    }
+  }
+
+  group_memberships = [
+    {
+      group_name = "aws_administrators"
+      user_name  = "satoshi"
+    }
+  ]
+
   permission_sets = {
     administrator_access = {
       description      = "Full administrator access."
@@ -125,6 +156,10 @@ This module expects:
   - the AWS account that receives the assignments created by this module
 - `groups`
   - a map keyed by group display name
+- `users`
+  - a map keyed by IAM Identity Center user name
+- `group_memberships`
+  - a list of user-to-group memberships
 - `permission_sets`
   - a map keyed by permission set name
 - `group_assignments`
@@ -135,6 +170,8 @@ This module expects:
 This module currently creates:
 
 - one `aws_identitystore_group` per entry in `groups`
+- one `aws_identitystore_user` per entry in `users`
+- one `aws_identitystore_group_membership` per entry in `group_memberships`
 - one `aws_ssoadmin_permission_set` per entry in `permission_sets`
 - one `aws_ssoadmin_managed_policy_attachment` per managed policy listed on each permission set
 - one `aws_ssoadmin_account_assignment` per entry in `group_assignments`
@@ -159,5 +196,7 @@ This module exposes:
 
 - `group_ids`
   - map of group display names to IAM Identity Center group IDs
+- `user_ids`
+  - map of user names to IAM Identity Center user IDs
 - `permission_set_arns`
   - map of permission set names to permission set ARNs

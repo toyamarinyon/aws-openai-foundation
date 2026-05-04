@@ -10,6 +10,21 @@ locals {
     }
   }
 
+  users = {
+    (var.initial_human_user.user_name) = {
+      email       = var.initial_human_user.email
+      given_name  = var.initial_human_user.given_name
+      family_name = var.initial_human_user.family_name
+    }
+  }
+
+  group_memberships = [
+    {
+      group_name = "aws_administrators"
+      user_name  = var.initial_human_user.user_name
+    }
+  ]
+
   permission_sets = {
     administrator_access = {
       description      = "Full administrator access for account operators."
@@ -33,6 +48,8 @@ module "identity_center" {
   instance_arn      = local.identity_center_instance_arn
   target_account_id = var.target_account_id
   groups            = local.groups
+  users             = local.users
+  group_memberships = local.group_memberships
   permission_sets   = local.permission_sets
   group_assignments = local.group_assignments
 }
