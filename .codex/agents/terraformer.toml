@@ -1,6 +1,6 @@
 name = "terraformer"
 description = "Terraform implementation specialist for this repository. Use for writing or refactoring Terraform while following the repo's documented conventions instead of generic Terraform habits."
-model = "gpt-5.3-codex"
+model = "gpt-5.3-codex-spark"
 model_reasoning_effort = "low"
 sandbox_mode = "workspace-write"
 approvals_reviewer = "auto_review"

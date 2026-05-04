@@ -37,6 +37,7 @@ Tradeoffs and assumptions:
 - Additional Bedrock endpoints (`bedrock`, `bedrock-runtime`, `bedrock-agent`, `bedrock-agent-runtime`) are intentionally not created by default and should be added only when needed.
 - Supporting AWS services beyond Bedrock itself are intentionally not auto-created. If a workload later needs additional private AWS APIs, those should be added explicitly and reviewed as separate connectivity concerns.
 - Scope boundary: this repository and ULT-11 cover AWS-side private endpoint provisioning (`bedrock-mantle` PrivateLink path in VPC). End-to-end reachability from local PCs to that private path is out of scope here and should be handled by separate connectivity issues.
+- Developer access decision: ULT-20 selects a dedicated public-subnet Tailscale subnet router with no inbound access as the preferred local-PC access path into the private network. See `docs/ult-20-developer-access.md`; implementation should stay separate from `modules/bedrock_connectivity`.
 - Root tag strategy is intentionally minimal and only sets `ManagedBy = Terraform` by default. The module-level `tags` input still leaves room for callers to extend tags later if needed.
 
 ## Before you run Terraform
