@@ -37,3 +37,23 @@ output "interface_endpoint_security_group_id" {
   description = "Security group ID attached to the Bedrock-related interface endpoints."
   value       = module.bedrock_connectivity.interface_endpoint_security_group_id
 }
+
+output "developer_access_router_instance_id" {
+  description = "EC2 instance ID for the dedicated Tailscale subnet router, or null when router provisioning is disabled."
+  value       = module.developer_access.developer_router_instance_id
+}
+
+output "developer_access_router_public_ip" {
+  description = "Public IPv4 address for the Tailscale subnet router, or null when router provisioning is disabled."
+  value       = module.developer_access.developer_router_instance_public_ip
+}
+
+output "developer_access_subnet_id" {
+  description = "ID of the dedicated public developer-access subnet."
+  value       = module.developer_access.developer_access_subnet_id
+}
+
+output "developer_access_advertised_private_subnet_cidrs" {
+  description = "Private subnet CIDRs advertised by the Tailscale subnet router."
+  value       = module.developer_access.advertised_private_subnet_cidrs
+}

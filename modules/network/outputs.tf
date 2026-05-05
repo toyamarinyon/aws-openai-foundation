@@ -17,3 +17,8 @@ output "private_route_table_ids" {
   description = "Map of private route table IDs keyed by availability zone."
   value       = { for az, route_table in aws_route_table.private : az => route_table.id }
 }
+
+output "private_subnet_cidrs" {
+  description = "Private subnet CIDR blocks keyed by availability zone."
+  value       = { for az, subnet in aws_subnet.private : az => subnet.cidr_block }
+}

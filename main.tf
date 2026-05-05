@@ -60,6 +60,22 @@ module "bedrock_connectivity" {
   }
 }
 
+module "developer_access" {
+  source = "./modules/developer_access"
+
+  name_prefix                       = var.network_name_prefix
+  vpc_id                            = module.network.vpc_id
+  private_subnet_ids                = module.network.private_subnet_ids
+  private_subnet_cidrs              = [for az in sort(keys(module.network.private_subnet_cidrs)) : module.network.private_subnet_cidrs[az]]
+  developer_access_subnet_cidr      = var.developer_access_subnet_cidr
+  tailscale_oauth_client_secret_arn = var.developer_access_tailscale_oauth_client_secret_arn
+  enable_router_instance            = false
+
+  tags = {
+    ManagedBy = "Terraform"
+  }
+}
+
 module "identity_center" {
   source = "./modules/identity_center"
 
