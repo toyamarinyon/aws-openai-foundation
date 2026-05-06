@@ -6,10 +6,12 @@ Current deployable scope:
 - IAM Identity Center baseline for one target AWS account via `modules/identity_center`
 - Private-first VPC foundation in `ap-northeast-1` via `modules/network`
 - Private endpoint foundation for the OpenAI-compatible Bedrock Responses API path via `modules/bedrock_connectivity`
+- Primary Codex sample path uses Codex's built-in `amazon-bedrock` model provider from a local PC.
 - Initial human IAM Identity Center user and membership in `aws_administrators`
 - The root module discovers the active IAM Identity Center instance automatically via the AWS provider
 - Dedicated developer access foundation is composed in `modules/developer_access` with a public subnet, route-table, IGW, and networking/IAM scaffolding.
 - The developer-access EC2 router is not started by default in this root deployment; enabling that action is done by wiring `enable_router_instance = true` in the module call.
+- PrivateLink remains part of the AWS-internal foundation; it is not required for the default local Codex path.
 
 Repository purpose:
 - provide a closed-network endpoint path for Codex to reach an OpenAI-compatible (Responses API-compatible) API on AWS
@@ -43,6 +45,23 @@ Tradeoffs and assumptions:
 - ULT-21 implements this path with `modules/developer_access`, including route-table isolation, Tailscale bootstrap, and auto-stop scheduling.
 - In the current supported root wiring, ULT-21 deploys foundational resources only. The router instance and any schedule targeting it are disabled until `enable_router_instance` is explicitly set true in the module wiring and Tailscale admin approval has been completed.
 - Root tag strategy is intentionally minimal and only sets `ManagedBy = Terraform` by default. The module-level `tags` input still leaves room for callers to extend tags later if needed.
+
+## Local Codex sample path (ULT-13)
+
+The preferred local-PC path is Codex's built-in `amazon-bedrock` model provider:
+
+```toml
+model_provider = "amazon-bedrock"
+model = "openai.gpt-oss-120b"
+
+[model_providers.amazon-bedrock.aws]
+profile = "default"
+region = "ap-northeast-1"
+```
+
+See `docs/codex-amazon-bedrock.md` and `examples/codex-amazon-bedrock-config.toml`.
+
+This uses AWS credentials on the local PC and does not require Tailscale, split DNS, or PrivateLink from the local PC into the VPC. The private VPC and `bedrock-mantle` PrivateLink path remain the AWS-internal foundation for workloads that run inside AWS.
 
 ## Developer access runbook
 
