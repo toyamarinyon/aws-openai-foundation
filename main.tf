@@ -8,14 +8,36 @@ locals {
     aws_administrators = {
       description = "Administrator group for the target account baseline."
     }
+    codex_bedrock_users = {
+      description = "Operators using local Codex via IAM Identity Center for Bedrock."
+    }
   }
 
   users = var.users
 
-  group_memberships = [
-    for user_name in keys(var.users) : {
-      group_name = "aws_administrators"
-      user_name  = user_name
+  group_memberships = concat(
+    [
+      for user_name in keys(var.users) : {
+        group_name = "aws_administrators"
+        user_name  = user_name
+      }
+    ],
+    [
+      for user_name in keys(var.users) : {
+        group_name = "codex_bedrock_users"
+        user_name  = user_name
+      }
+    ]
+  )
+
+  group_assignments = [
+    {
+      group_name          = "aws_administrators"
+      permission_set_name = "administrator_access"
+    },
+    {
+      group_name          = "codex_bedrock_users"
+      permission_set_name = "codex_bedrock_access"
     }
   ]
 
@@ -25,54 +47,27 @@ locals {
       session_duration = "PT8H"
       managed_policies = ["arn:aws:iam::aws:policy/AdministratorAccess"]
     }
-  }
-
-  group_assignments = [
-    {
-      group_name          = "aws_administrators"
-      permission_set_name = "administrator_access"
+    codex_bedrock_access = {
+      description      = "Least-privilege Amazon Bedrock access for local Codex."
+      session_duration = "PT4H"
+      inline_policy = jsonencode({
+        Version = "2012-10-17"
+        Statement = [
+          {
+            Sid    = "BedrockModelAccess"
+            Effect = "Allow"
+            Action = [
+              "bedrock:GetFoundationModel",
+              "bedrock:ListFoundationModels",
+              "bedrock:InvokeModel",
+              "bedrock:InvokeModelWithResponseStream",
+              "bedrock-mantle:CreateInference",
+            ]
+            Resource = "*"
+          }
+        ]
+      })
     }
-  ]
-}
-
-module "network" {
-  source = "./modules/network"
-
-  name_prefix = var.network_name_prefix
-  vpc_cidr    = var.vpc_cidr
-
-  tags = {
-    ManagedBy = "Terraform"
-  }
-}
-
-module "bedrock_connectivity" {
-  source = "./modules/bedrock_connectivity"
-
-  name_prefix        = var.network_name_prefix
-  region             = var.aws_region
-  vpc_id             = module.network.vpc_id
-  vpc_cidr           = module.network.vpc_cidr
-  private_subnet_ids = module.network.private_subnet_ids
-
-  tags = {
-    ManagedBy = "Terraform"
-  }
-}
-
-module "developer_access" {
-  source = "./modules/developer_access"
-
-  name_prefix                       = var.network_name_prefix
-  vpc_id                            = module.network.vpc_id
-  private_subnet_ids                = module.network.private_subnet_ids
-  private_subnet_cidrs              = [for az in sort(keys(module.network.private_subnet_cidrs)) : module.network.private_subnet_cidrs[az]]
-  developer_access_subnet_cidr      = var.developer_access_subnet_cidr
-  tailscale_oauth_client_secret_arn = var.developer_access_tailscale_oauth_client_secret_arn
-  enable_router_instance            = false
-
-  tags = {
-    ManagedBy = "Terraform"
   }
 }
 

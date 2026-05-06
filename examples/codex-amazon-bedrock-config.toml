@@ -2,8 +2,8 @@
 # Copy these values into your Codex config.toml and adjust the AWS profile if needed.
 
 model_provider = "amazon-bedrock"
-model = "openai.gpt-oss-120b"
+model = "openai.gpt-oss-120b-1:0"
 
 [model_providers.amazon-bedrock.aws]
-profile = "default"
+profile = "codex-bedrock"
 region = "ap-northeast-1"

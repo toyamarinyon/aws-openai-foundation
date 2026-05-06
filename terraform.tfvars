@@ -7,6 +7,3 @@ users = {
     family_name = "Toyama"
   }
 }
-
-developer_access_tailscale_oauth_client_secret_arn = "arn:aws:secretsmanager:ap-northeast-1:928247146164:secret:tailscale/dev/oauth-client-secret-qlE3K8"
-developer_access_subnet_cidr                       = "10.20.48.0/24"

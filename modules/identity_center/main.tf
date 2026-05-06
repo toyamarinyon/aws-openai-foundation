@@ -54,6 +54,12 @@ locals {
       }
     ]
   ])
+
+  permission_set_inline_policies = {
+    for permission_set_name, permission_set in var.permission_sets :
+    permission_set_name => trimspace(permission_set.inline_policy)
+    if permission_set.inline_policy != null && trimspace(permission_set.inline_policy) != ""
+  }
 }
 
 resource "aws_ssoadmin_managed_policy_attachment" "this" {
@@ -64,6 +70,14 @@ resource "aws_ssoadmin_managed_policy_attachment" "this" {
   instance_arn       = var.instance_arn
   managed_policy_arn = each.value.policy_arn
   permission_set_arn = aws_ssoadmin_permission_set.this[each.value.permission_set_name].arn
+}
+
+resource "aws_ssoadmin_permission_set_inline_policy" "this" {
+  for_each = local.permission_set_inline_policies
+
+  instance_arn       = var.instance_arn
+  permission_set_arn = aws_ssoadmin_permission_set.this[each.key].arn
+  inline_policy      = each.value
 }
 
 resource "aws_ssoadmin_account_assignment" "group" {

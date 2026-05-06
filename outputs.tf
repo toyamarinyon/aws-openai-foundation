@@ -13,47 +13,22 @@ output "user_ids" {
   value       = module.identity_center.user_ids
 }
 
-output "vpc_id" {
-  description = "VPC ID for the foundation network."
-  value       = module.network.vpc_id
+output "codex_bedrock_aws_profile_name" {
+  description = "AWS CLI profile name expected by local Codex configuration."
+  value       = "codex-bedrock"
 }
 
-output "private_subnet_ids" {
-  description = "Private subnet IDs keyed by availability zone."
-  value       = module.network.private_subnet_ids
+output "codex_bedrock_region" {
+  description = "AWS region for the Codex Amazon Bedrock local provider."
+  value       = var.aws_region
 }
 
-output "interface_endpoint_ids" {
-  description = "Interface VPC endpoint IDs keyed by service suffix."
-  value       = module.bedrock_connectivity.interface_endpoint_ids
+output "codex_bedrock_model" {
+  description = "Model name for Codex Amazon Bedrock usage."
+  value       = "openai.gpt-oss-120b-1:0"
 }
 
-output "interface_endpoint_dns_entries" {
-  description = "Interface VPC endpoint DNS entries keyed by service suffix."
-  value       = module.bedrock_connectivity.interface_endpoint_dns_entries
-}
-
-output "interface_endpoint_security_group_id" {
-  description = "Security group ID attached to the Bedrock-related interface endpoints."
-  value       = module.bedrock_connectivity.interface_endpoint_security_group_id
-}
-
-output "developer_access_router_instance_id" {
-  description = "EC2 instance ID for the dedicated Tailscale subnet router, or null when router provisioning is disabled."
-  value       = module.developer_access.developer_router_instance_id
-}
-
-output "developer_access_router_public_ip" {
-  description = "Public IPv4 address for the Tailscale subnet router, or null when router provisioning is disabled."
-  value       = module.developer_access.developer_router_instance_public_ip
-}
-
-output "developer_access_subnet_id" {
-  description = "ID of the dedicated public developer-access subnet."
-  value       = module.developer_access.developer_access_subnet_id
-}
-
-output "developer_access_advertised_private_subnet_cidrs" {
-  description = "Private subnet CIDRs advertised by the Tailscale subnet router."
-  value       = module.developer_access.advertised_private_subnet_cidrs
+output "codex_bedrock_permission_set_arn" {
+  description = "Permission set ARN for local Codex IAM Identity Center access."
+  value       = module.identity_center.permission_set_arns["codex_bedrock_access"]
 }

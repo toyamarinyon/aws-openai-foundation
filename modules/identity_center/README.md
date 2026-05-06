@@ -10,7 +10,7 @@ Use this module when you want to define:
 - IAM Identity Center groups in one identity store
 - IAM Identity Center user-to-group memberships
 - IAM Identity Center permission sets in one instance
-- AWS-managed policy attachments for those permission sets
+- AWS-managed and optional inline policy attachments for those permission sets
 - AWS account assignments for groups into one target AWS account
 
 This module intentionally does not manage:
@@ -18,7 +18,6 @@ This module intentionally does not manage:
 - Legacy IAM users, groups, or roles
 - Root-account protections
 - Non-Identity-Center IAM cleanup
-- Inline permission set policies
 - Customer-managed policy attachments
 - Multi-account fan-out from a single module call
 - User-based account assignments
@@ -173,7 +172,8 @@ This module currently creates:
 - one `aws_identitystore_user` per entry in `users`
 - one `aws_identitystore_group_membership` per entry in `group_memberships`
 - one `aws_ssoadmin_permission_set` per entry in `permission_sets`
-- one `aws_ssoadmin_managed_policy_attachment` per managed policy listed on each permission set
+- zero or more `aws_ssoadmin_managed_policy_attachment` resources per permission set
+- zero or one `aws_ssoadmin_permission_set_inline_policy` resource per permission set when `inline_policy` is provided
 - one `aws_ssoadmin_account_assignment` per entry in `group_assignments`
 
 Assignment behavior is intentionally narrow:
@@ -186,7 +186,7 @@ Assignment behavior is intentionally narrow:
 
 - The IAM Identity Center instance already exists.
 - The target AWS account already exists.
-- Permission sets attach AWS-managed IAM policies, not inline custom policies.
+- Permission sets support managed policies, inline policies, or both.
 - The caller provides groups and permission sets with matching names referenced by `group_assignments`.
 - The caller is intentionally managing one target account per module invocation.
 

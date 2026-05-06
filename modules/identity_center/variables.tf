@@ -62,16 +62,25 @@ variable "permission_sets" {
   type = map(object({
     description      = string
     session_duration = string
-    managed_policies = list(string)
+    managed_policies = optional(list(string), [])
+    inline_policy    = optional(string)
   }))
   description = "Permission sets to create keyed by permission set name."
 
   validation {
     condition = alltrue([
       for permission_set in values(var.permission_sets) :
-      length(permission_set.managed_policies) > 0
+      length(permission_set.managed_policies) > 0 || (permission_set.inline_policy != null && trimspace(permission_set.inline_policy) != "")
     ])
-    error_message = "Each permission set must include at least one managed policy ARN."
+    error_message = "Each permission set must include at least one managed policy ARN or inline_policy."
+  }
+
+  validation {
+    condition = alltrue([
+      for permission_set in values(var.permission_sets) :
+      permission_set.inline_policy == null || can(jsondecode(permission_set.inline_policy))
+    ])
+    error_message = "If provided, inline_policy must be valid JSON."
   }
 
   validation {
